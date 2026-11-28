@@ -7,11 +7,19 @@ use App\Models\OutboxMessage;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Http\Middleware\VerifikasiJwt;
 use Tests\TestCase;
 
 class PenjualanKasirTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Sejak Checkpoint 2: autentikasi diuji tersendiri di AutentikasiTest.
+        $this->withoutMiddleware(VerifikasiJwt::class);
+    }
 
     private function produkContoh(int $stok = 20): void
     {

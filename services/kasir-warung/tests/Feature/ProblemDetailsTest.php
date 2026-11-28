@@ -6,6 +6,7 @@ use App\Events\TransaksiTercatat;
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use App\Http\Middleware\VerifikasiJwt;
 use Tests\TestCase;
 
 /**
@@ -19,6 +20,8 @@ class ProblemDetailsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Sejak Checkpoint 2: autentikasi diuji tersendiri di AutentikasiTest.
+        $this->withoutMiddleware(VerifikasiJwt::class);
         Event::fake([TransaksiTercatat::class]);
     }
 

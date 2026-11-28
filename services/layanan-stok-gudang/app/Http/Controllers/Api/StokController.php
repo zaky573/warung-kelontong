@@ -21,7 +21,7 @@ class StokController extends Controller
         $stok = Stok::where('sku', $sku)->first();
 
         if (! $stok) {
-            return response()->json(['message' => "SKU {$sku} tidak ditemukan."], 404);
+            abort(404, "SKU {$sku} tidak ditemukan di gudang.");
         }
 
         return response()->json(['data' => $stok->toArray() + ['kritis' => $stok->kritis()]]);

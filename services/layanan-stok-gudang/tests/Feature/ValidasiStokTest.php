@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifikasiJwt;
 use App\Models\Stok;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,6 +17,8 @@ class ValidasiStokTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Sejak Checkpoint 2: autentikasi diuji tersendiri di AutentikasiTest.
+        $this->withoutMiddleware(VerifikasiJwt::class);
         Stok::create(['sku' => 'BRG-001', 'nama' => 'Beras Ramas 5 kg', 'jumlah' => 50, 'stok_minimum' => 10]);
         Stok::create(['sku' => 'BRG-003', 'nama' => 'Gula Pasir 1 kg', 'jumlah' => 3, 'stok_minimum' => 20]);
     }

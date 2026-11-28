@@ -8,7 +8,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Outbox Publisher berjalan otomatis setiap menit.
+// Outbox Publisher berjalan otomatis setiap 5 detik (jalankan: sail artisan schedule:work).
+// Checkpoint 2: dipercepat dari setiap menit agar transaksi POS cepat muncul di buku transaksi.
 Schedule::command('outbox:publish')
-    ->everyMinute()
+    ->everyFiveSeconds()
     ->withoutOverlapping();

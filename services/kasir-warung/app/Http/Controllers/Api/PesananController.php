@@ -70,7 +70,7 @@ class PesananController extends Controller
             );
         }
 
-        return $this->catat($in, 'whatsapp');
+        return $this->catat($in, 'whatsapp', $this->pelaku($request));
     }
 
     /**
@@ -89,7 +89,19 @@ class PesananController extends Controller
             'items.*.jumlah' => ['required', 'integer', 'min:1', 'max:1000'],
         ]);
 
-        return $this->catat($in, 'kasir');
+        return $this->catat($in, 'kasir', $this->pelaku($request));
+    }
+
+    /**
+     * Checkpoint 2 — siapa pelaku transaksi menurut access token:
+     * username pegawai, atau klien:<azp> bila dipanggil service account.
+     */
+    private function pelaku(Request $request): string
+    {
+        $pengguna = $request->attributes->get('pengguna');
+        $klien = $request->attributes->get('klien');
+
+        return $pengguna['username'] ?? ($klien ? "klien:{$klien}" : 'tidak-diketahui');
     }
 
     /**
@@ -97,7 +109,7 @@ class PesananController extends Controller
      *
      * @param  array{kode: ?string, pelanggan: ?string, metode_bayar: string, items: array<int, array{sku: string, jumlah: int}>}  $in
      */
-    private function catat(array $in, string $sumber): JsonResponse
+    private function catat(array $in, string $sumber, string $oleh): JsonResponse
     {
         // Cek salinan stok rak di kasir (tanpa jaringan, selalu cepat)
         $tidakCukup = [];
@@ -121,7 +133,7 @@ class PesananController extends Controller
 
         $kode = $in['kode'] ?? ('POS-'.str_pad((string) (Pesanan::count() + 1), 4, '0', STR_PAD_LEFT));
 
-        $pesanan = DB::transaction(function () use ($in, $kode, $sumber) {
+        $pesanan = DB::transaction(function () use ($in, $kode, $sumber, $oleh) {
             $total = 0;
             $ringkas = [];
 
@@ -146,6 +158,7 @@ class PesananController extends Controller
                 'sumber' => $sumber,
                 'metode_bayar' => $in['metode_bayar'],
                 'pelanggan' => $in['pelanggan'] ?? null,
+                'dicatat_oleh' => $oleh,
                 'status' => 'dikonfirmasi',
                 'total' => $total,
                 'terjadi_pada' => now(),
@@ -173,6 +186,7 @@ $event = new TransaksiTercatat(
         'harga' => $b['harga'],
     ])->all(),
     total: $total,
+    dicatatOleh: $oleh,
 );
 
 // Simpan event ke Outbox dalam transaksi database yang sama.
@@ -200,6 +214,7 @@ return [$pesanan, $ringkas, $total];
             'sumber' => $sumber,
             'metode_bayar' => $pesanan->metode_bayar,
             'pelanggan' => $pesanan->pelanggan,
+            'dicatat_oleh' => $oleh,
             'total' => $total,
             'items' => $ringkas,
             'pesan' => $sumber === 'whatsapp'
