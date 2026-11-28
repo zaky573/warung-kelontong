@@ -42,6 +42,12 @@ class ProblemDetails extends RuntimeException implements HttpExceptionInterface
     public const LAYANAN_TIDAK_TERJANGKAU = 'urn:warung-kelontong:masalah:layanan-tidak-terjangkau';
     public const ISIAN_TIDAK_VALID = 'urn:warung-kelontong:masalah:isian-tidak-valid';
 
+    // Checkpoint 2 — keamanan (401, 403, 429).
+    public const TOKEN_TIDAK_ADA = 'urn:warung-kelontong:masalah:token-tidak-ada';
+    public const TOKEN_TIDAK_VALID = 'urn:warung-kelontong:masalah:token-tidak-valid';
+    public const IZIN_TIDAK_CUKUP = 'urn:warung-kelontong:masalah:izin-tidak-cukup';
+    public const TERLALU_BANYAK = 'urn:warung-kelontong:masalah:terlalu-banyak-permintaan';
+
     /**
      * @param  int  $status  kode HTTP yang akan dikirimkan
      * @param  string  $type  pengenal jenis masalah (URN)

@@ -48,7 +48,7 @@ class CatatPenjualan
                 !isset($item['sku'], $item['jumlah'], $item['harga']) ||
                 !is_string($item['sku']) ||
                 $item['sku'] === '' ||
-                strlen($item['sku']) > 7 ||
+                strlen($item['sku']) > 16 ||
                 !is_int($item['jumlah']) ||
                 $item['jumlah'] <= 0 ||
                 !is_int($item['harga']) ||
@@ -85,7 +85,8 @@ class CatatPenjualan
         }
 
         try {
-            $terjadiPada = Carbon::parse($event['terjadi_pada']);
+            // Disimpan dalam UTC agar filter tanggal buku transaksi konsisten.
+            $terjadiPada = Carbon::parse($event['terjadi_pada'])->utc();
         } catch (Throwable $e) {
             throw new PesanTidakValid('Waktu transaksi tidak valid.');
         }
@@ -109,6 +110,8 @@ class CatatPenjualan
                         'sumber' => $event['sumber'],
                         'metode_bayar' => $event['metode_bayar'],
                         'pelanggan' => $event['pelanggan'] ?? null,
+                        // Checkpoint 2: field tambahan (opsional) pada kontrak event.
+                        'dicatat_oleh' => is_string($event['dicatat_oleh'] ?? null) ? $event['dicatat_oleh'] : null,
                         'jumlah' => $item['jumlah'],
                         'harga_satuan' => $item['harga'],
                         'total' => $item['jumlah'] * $item['harga'],

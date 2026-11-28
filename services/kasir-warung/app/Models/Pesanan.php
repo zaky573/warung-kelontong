@@ -9,7 +9,7 @@ class Pesanan extends Model
 {
     protected $table = 'pesanan';
 
-    protected $fillable = ['kode', 'sumber', 'metode_bayar', 'pelanggan', 'status', 'total', 'terjadi_pada'];
+    protected $fillable = ['kode', 'sumber', 'metode_bayar', 'pelanggan', 'dicatat_oleh', 'status', 'total', 'terjadi_pada'];
 
     protected $casts = [
         'total' => 'integer',

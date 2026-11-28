@@ -14,6 +14,7 @@ class JurnalPenjualan extends Model
         'sumber',
         'metode_bayar',
         'pelanggan',
+        'dicatat_oleh',
         'sku',
         'jumlah',
         'harga_satuan',

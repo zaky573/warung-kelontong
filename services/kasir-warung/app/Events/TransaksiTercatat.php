@@ -26,6 +26,8 @@ class TransaksiTercatat
         public readonly ?string $pelanggan,
         public readonly array $items,
         public readonly int $total,
+        // Checkpoint 2: username pegawai yang mencatat, atau klien:<azp> untuk service account.
+        public readonly ?string $dicatatOleh = null,
     ) {
         $this->id = (string) Str::uuid();
         $this->terjadiPada = now()->toIso8601String();
@@ -47,6 +49,7 @@ class TransaksiTercatat
             'pelanggan' => $this->pelanggan,
             'items' => $this->items,
             'total' => $this->total,
+            'dicatat_oleh' => $this->dicatatOleh,
             'terjadi_pada' => $this->terjadiPada,
         ];
     }

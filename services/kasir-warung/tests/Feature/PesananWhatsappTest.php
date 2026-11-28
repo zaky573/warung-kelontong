@@ -10,6 +10,7 @@ use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use App\Http\Middleware\VerifikasiJwt;
 use Tests\TestCase;
 
 /**
@@ -22,6 +23,8 @@ class PesananWhatsappTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Sejak Checkpoint 2: autentikasi diuji tersendiri di AutentikasiTest.
+        $this->withoutMiddleware(VerifikasiJwt::class);
         Event::fake([TransaksiTercatat::class]);
     }
 
